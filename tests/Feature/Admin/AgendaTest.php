@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use App\Models\AppointmentSeries;
 use App\Models\Guardian;
 use App\Models\Student;
+use App\Support\WhatsAppLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -84,6 +85,26 @@ class AgendaTest extends TestCase
         $this->put("/panel/guardians/{$guardian->id}", ['name' => 'Mariana', 'whatsapp_phone' => '33 1234 5678'])
             ->assertSessionHasNoErrors();
         $this->assertSame('3312345678', $guardian->fresh()->whatsapp_phone);
+
+        // Tutor con número de Estados Unidos: se guarda con su lada y el enlace sale con +1
+        $this->put("/panel/guardians/{$guardian->id}", ['name' => 'Mariana', 'whatsapp_phone' => '+1 310 555 123'])
+            ->assertSessionHasErrors(['whatsapp_phone' => 'Un WhatsApp de Estados Unidos / Canadá debe tener 10 dígitos (sin la lada).']);
+        $this->put("/panel/guardians/{$guardian->id}", ['name' => 'Mariana', 'whatsapp_phone' => '+1 (310) 555-1234'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('+13105551234', $guardian->fresh()->whatsapp_phone);
+        $this->assertStringContainsString('phone=13105551234', WhatsAppLink::to($guardian->fresh()->whatsapp_phone));
+
+        // Un alumno nuevo con el mismo número de EE.UU. reutiliza al tutor, pero uno de México con los mismos 10 dígitos no
+        $this->post('/panel/students', [
+            'name' => 'Pablo', 'school_grade' => 'primary_3',
+            'guardian' => ['name' => 'Mariana', 'whatsapp_phone' => '+13105551234'],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(1, Guardian::count());
+        $this->post('/panel/students', [
+            'name' => 'Lucía', 'school_grade' => 'primary_3',
+            'guardian' => ['name' => 'Otra mamá', 'whatsapp_phone' => '310 555 1234'],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(2, Guardian::count());
     }
 
     public function test_agenda_clase_y_ofrece_mensaje_de_whatsapp_prellenado(): void

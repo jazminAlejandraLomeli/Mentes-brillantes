@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Guardian;
 use App\Models\Student;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,11 +65,12 @@ class StudentService
         }
 
         // Evita duplicar al tutor si ya existe con el mismo WhatsApp
-        $lastTen = substr(preg_replace('/\D+/', '', (string) ($newGuardian['whatsapp_phone'] ?? '')) ?? '', -10);
-        $existing = strlen($lastTen) < 10 ? null : Guardian::query()
-            ->where('whatsapp_phone', 'like', '%'.substr($lastTen, -4))
+        // (se compara lada + número, así un +1 no choca con uno de México)
+        $phone = PhoneNumber::forWhatsApp((string) ($newGuardian['whatsapp_phone'] ?? ''));
+        $existing = strlen($phone) < 8 ? null : Guardian::query()
+            ->where('whatsapp_phone', 'like', '%'.substr($phone, -4))
             ->get()
-            ->first(fn (Guardian $g) => substr(preg_replace('/\D+/', '', $g->whatsapp_phone) ?? '', -10) === $lastTen);
+            ->first(fn (Guardian $g) => PhoneNumber::forWhatsApp($g->whatsapp_phone) === $phone);
 
         return $existing ?? Guardian::create($newGuardian ?? []);
     }

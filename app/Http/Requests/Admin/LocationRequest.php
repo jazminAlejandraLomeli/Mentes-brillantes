@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Rules\MexicanPhone;
+use App\Rules\WhatsAppPhone;
 use App\Support\PhoneNumber;
 
 class LocationRequest extends AdminRequest
@@ -17,7 +17,7 @@ class LocationRequest extends AdminRequest
             'address' => ['required', 'string', 'max:300'],
             'landmark' => ['nullable', 'string', 'max:200'],
             'schedule' => ['nullable', 'string', 'max:1000'],
-            'whatsapp_phone' => ['nullable', 'string', new MexicanPhone],
+            'whatsapp_phone' => ['nullable', 'string', new WhatsAppPhone],
             'maps_url' => ['nullable', 'url:https', 'max:500'],
             'is_active' => ['boolean'],
         ];

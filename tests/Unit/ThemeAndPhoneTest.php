@@ -33,6 +33,19 @@ class ThemeAndPhoneTest extends TestCase
         $this->assertSame('378 122 0818', PhoneNumber::format('3781220818'));
     }
 
+    public function test_acepta_numeros_de_otros_paises_con_su_lada(): void
+    {
+        $this->assertSame('+13105551234', PhoneNumber::normalize('+1 (310) 555-1234'));
+        $this->assertSame('+50212345678', PhoneNumber::normalize('+502 1234 5678'));
+        $this->assertNull(PhoneNumber::normalize('+1 310 555 123'));   // le falta uno
+        $this->assertNull(PhoneNumber::normalize('+999 1234 5678'));   // lada que no está en la lista
+
+        $this->assertSame('13105551234', PhoneNumber::forWhatsApp('+13105551234'));
+        $this->assertSame('+1 310 555 1234', PhoneNumber::format('+13105551234'));
+        $this->assertSame('+502 1234 5678', PhoneNumber::format('+50212345678'));
+        $this->assertSame('Un WhatsApp de Estados Unidos / Canadá debe tener 10 dígitos (sin la lada).', PhoneNumber::errorMessage('+1 310'));
+    }
+
     public function test_todos_los_pasteles_tienen_version_legible_con_letra_blanca(): void
     {
         foreach (Theme::PRESETS as $preset) {

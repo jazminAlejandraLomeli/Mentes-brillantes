@@ -7,14 +7,17 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * Celular de México: exactamente 10 dígitos (se acepta que traiga +52).
+ * WhatsApp con lada: sin "+" se toma como México (10 dígitos);
+ * con "+lada" el número debe tener los dígitos de ese país.
  */
-class MexicanPhone implements ValidationRule
+class WhatsAppPhone implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (PhoneNumber::normalize(is_scalar($value) ? (string) $value : null) === null) {
-            $fail('El WhatsApp debe tener 10 dígitos, por ejemplo 378 122 0818.');
+        $phone = is_scalar($value) ? (string) $value : null;
+
+        if (PhoneNumber::normalize($phone) === null) {
+            $fail(PhoneNumber::errorMessage($phone));
         }
     }
 }

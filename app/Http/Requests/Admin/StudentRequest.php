@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\SchoolGrade;
-use App\Rules\MexicanPhone;
+use App\Rules\WhatsAppPhone;
 use App\Support\PhoneNumber;
 use Illuminate\Validation\Rule;
 
@@ -30,7 +30,7 @@ class StudentRequest extends AdminRequest
 
             'guardian_id' => ['nullable', 'integer', 'exists:guardians,id'],
             'guardian.name' => [Rule::requiredIf($newGuardian), 'nullable', 'string', 'max:120'],
-            'guardian.whatsapp_phone' => [Rule::requiredIf($newGuardian), 'nullable', 'string', new MexicanPhone],
+            'guardian.whatsapp_phone' => [Rule::requiredIf($newGuardian), 'nullable', 'string', new WhatsAppPhone],
             'guardian.email' => ['nullable', 'email', 'max:150'],
         ];
     }
@@ -63,7 +63,7 @@ class StudentRequest extends AdminRequest
     }
 
     /**
-     * Guarda el teléfono siempre igual: 10 dígitos sin espacios ni +52.
+     * Guarda el teléfono siempre igual: 10 dígitos (México) o +lada y número (otro país).
      */
     protected function prepareForValidation(): void
     {

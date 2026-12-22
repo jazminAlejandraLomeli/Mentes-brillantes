@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Rules\MexicanPhone;
+use App\Rules\WhatsAppPhone;
 use App\Support\PhoneNumber;
 
 class TeacherRequest extends AdminRequest
@@ -25,7 +25,7 @@ class TeacherRequest extends AdminRequest
             'photo' => ['nullable', ...self::IMAGE_RULES],
             'remove_photo' => ['boolean'],
             'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'whatsapp_phone' => ['nullable', 'string', new MexicanPhone],
+            'whatsapp_phone' => ['nullable', 'string', new WhatsAppPhone],
             'is_active' => ['boolean'],
             'show_on_website' => ['boolean'],
         ];
