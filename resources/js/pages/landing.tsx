@@ -57,6 +57,9 @@ export default function Landing() {
                 <HeroCarousel banners={banners} contactUrl={contactUrl} />
             </div>
 
+
+
+
             <HighlightsSection items={site.highlights ?? []} />
             <TeachersSection teachers={teachers} />
             <ServicesSection services={services} categories={categories} />
